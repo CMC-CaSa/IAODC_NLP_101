@@ -42,21 +42,22 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 async def get_current_user(token: Optional[str] = Depends(oauth2_scheme)):
     """
     Decode JWT token and return current user payload.
-    Returns None if no token provided (allows optional auth).
+    Raises 401 when the token is missing, invalid or expired.
     """
+    unauthorized = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid authentication credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
     if not token:
-        return None
+        raise unauthorized
     try:
         payload = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
         )
         username: str = payload.get("sub")
-        if username is None:
-            return None
-        return {"username": username}
     except JWTError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authentication credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise unauthorized
+    if username is None:
+        raise unauthorized
+    return {"username": username}

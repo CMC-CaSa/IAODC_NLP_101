@@ -2,7 +2,7 @@
 /**
  * Sidebar Navigation Component
  */
-export default function Sidebar({ activePage, onNavigate }) {
+export default function Sidebar({ activePage, onNavigate, onLogout }) {
 
     const navItems = [
         { id: "dashboard", icon: "📊", label: "Dashboard" },
@@ -32,6 +32,10 @@ export default function Sidebar({ activePage, onNavigate }) {
                         {item.label}
                     </button>
                 ))}
+                <button className="nav-item" onClick={onLogout}>
+                    <span className="nav-icon">🚪</span>
+                    Log out
+                </button>
             </nav>
         </aside>
     );

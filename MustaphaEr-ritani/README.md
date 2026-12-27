@@ -185,6 +185,10 @@ Services:
 | POST | `/api/auth/register` | Register recruiter |
 | POST | `/api/auth/login` | Login (returns JWT) |
 
+Every other endpoint requires the header `Authorization: Bearer <token>`.
+The first account can be created freely (do it right after installation);
+after that, registration is closed unless `ALLOW_REGISTRATION=true`.
+
 ### CV Upload
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -276,7 +280,8 @@ Missing Skills:
 ```env
 MONGODB_URL=mongodb://localhost:27017
 DATABASE_NAME=cv_screening
-SECRET_KEY=your-super-secret-key
+SECRET_KEY=            # python -c "import secrets; print(secrets.token_urlsafe(48))"
+ALLOW_REGISTRATION=false
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173

@@ -5,13 +5,14 @@ Handles user registration and JWT login.
 
 from fastapi import APIRouter, HTTPException, status, Depends
 from fastapi.security import OAuth2PasswordRequestForm
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from datetime import timedelta
 
 from app.core.security import (
     get_password_hash,
     verify_password,
     create_access_token,
+    get_current_user,
 )
 from app.database.connection import get_database
 from app.core.config import settings
@@ -20,9 +21,16 @@ router = APIRouter()
 
 
 class UserRegister(BaseModel):
-    username: str
-    password: str
+    username: str = Field(min_length=3, max_length=64)
+    password: str = Field(min_length=8)
     email: str = ""
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, v):
+        if len(v.encode("utf-8")) > 72:
+            raise ValueError("Password is too long (72 bytes maximum)")
+        return v
 
 
 class Token(BaseModel):
@@ -33,9 +41,19 @@ class Token(BaseModel):
 
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
 async def register(user_data: UserRegister):
-    """Register a new recruiter account."""
+    """
+    Register a new recruiter account.
+    Open for the very first account, then only when ALLOW_REGISTRATION=true:
+    otherwise anyone could register and read every CV.
+    """
     db = get_database()
     users_col = db["users"]
+
+    if not settings.ALLOW_REGISTRATION and await users_col.find_one({}):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Registration is closed. Ask the administrator for an account.",
+        )
 
     # Check if username already exists
     existing = await users_col.find_one({"username": user_data.username})
@@ -84,6 +102,6 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
 
 
 @router.get("/me")
-async def get_me(token_data: dict = Depends(lambda: None)):
-    """Get current user info (placeholder for token validation)."""
-    return {"message": "Authenticated"}
+async def get_me(current: dict = Depends(get_current_user)):
+    """Get current user info."""
+    return current
