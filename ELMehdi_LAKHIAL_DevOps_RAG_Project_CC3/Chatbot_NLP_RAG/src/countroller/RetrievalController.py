@@ -11,7 +11,6 @@ class RAGController:
     def __init__(self, db_client):
         self.db_client = db_client
         self.settings = get_settings()
-        print("GEMINI KEY =", self.settings.KEY_GEMINI)
 
         self.embeddings = GoogleGenerativeAIEmbeddings(
             model="gemini-embedding-001",

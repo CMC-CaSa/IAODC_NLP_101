@@ -5,17 +5,16 @@ Main application entry point
 
 import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-import os
 import nltk
 
 logger = logging.getLogger(__name__)
 
 from app.database.connection import connect_to_mongo, close_mongo_connection
-from app.routes import upload, job, match
+from app.routes import auth, upload, job, match
 from app.core.config import settings
+from app.core.security import get_current_user
 
 
 # ─────────────────────────────────────────────
@@ -66,18 +65,15 @@ app.add_middleware(
 )
 
 # ─────────────────────────────────────────────
-# Static files (for uploaded CVs)
-# ─────────────────────────────────────────────
-os.makedirs("uploads", exist_ok=True)
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
-
-# ─────────────────────────────────────────────
 # Routers
 # ─────────────────────────────────────────────
-# app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
-app.include_router(upload.router, prefix="/api/upload", tags=["CV Upload"])
-app.include_router(job.router, prefix="/api/jobs", tags=["Job Descriptions"])
-app.include_router(match.router, prefix="/api/match", tags=["Matching & Ranking"])
+app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
+
+# CVs are personal data: every other route requires a logged-in recruiter.
+login_required = [Depends(get_current_user)]
+app.include_router(upload.router, prefix="/api/upload", tags=["CV Upload"], dependencies=login_required)
+app.include_router(job.router, prefix="/api/jobs", tags=["Job Descriptions"], dependencies=login_required)
+app.include_router(match.router, prefix="/api/match", tags=["Matching & Ranking"], dependencies=login_required)
 
 
 # ─────────────────────────────────────────────

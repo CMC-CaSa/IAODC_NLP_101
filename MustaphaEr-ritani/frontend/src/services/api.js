@@ -13,6 +13,36 @@ const api = axios.create({
     timeout: 300000, // 5 min for NLP processing (initial load)
 });
 
+// Send the token with every request.
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem("token");
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+    return config;
+});
+
+// Expired or invalid token: go back to the login page.
+export const SESSION_EXPIRED = "session-expired";
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const isAuthCall = error.config?.url?.startsWith("/auth/");
+        if (error.response?.status === 401 && !isAuthCall) {
+            window.dispatchEvent(new Event(SESSION_EXPIRED));
+        }
+        return Promise.reject(error);
+    }
+);
+
+// ─────────────────────────────────────────────
+// Authentication API
+// ─────────────────────────────────────────────
+export const authAPI = {
+    login: (username, password) =>
+        api.post("/auth/login", new URLSearchParams({ username, password })),
+    register: (username, password, email = "") =>
+        api.post("/auth/register", { username, password, email }),
+};
+
 // ─────────────────────────────────────────────
 // CV Upload API
 // ─────────────────────────────────────────────

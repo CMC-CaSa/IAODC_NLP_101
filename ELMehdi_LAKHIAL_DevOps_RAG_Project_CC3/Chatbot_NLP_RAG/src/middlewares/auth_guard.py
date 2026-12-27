@@ -3,7 +3,10 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt, JWTError
 import os
 
-bearer_scheme = HTTPBearer()
+from models.enums.roles import roles
+
+# auto_error=False: a missing token is answered with 401 by get_current_user.
+bearer_scheme = HTTPBearer(auto_error=False)
 
 ALGORITHM = "HS256"
 
@@ -33,6 +36,12 @@ SECRET_KEY = _load_jwt_secret()
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)
 ):
+    if credentials is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     token = credentials.credentials
 
     try:
@@ -40,3 +49,16 @@ def get_current_user(
         return payload
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+
+# admin sees everything, manager sees manager + user, user sees only user.
+_ROLE_LEVEL = {roles.USER.value: 1, roles.MANAGER.value: 2, roles.ADMIN.value: 3}
+
+
+def require_role_access(id_load: roles, current=Depends(get_current_user)):
+    """For routes with {id_load} in the URL: the role in the token must be at
+    least the requested one. The URL alone never grants access.
+    """
+    if _ROLE_LEVEL.get(current.get("role"), 0) < _ROLE_LEVEL[id_load.value]:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    return current

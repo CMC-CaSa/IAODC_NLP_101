@@ -363,6 +363,11 @@ async function filterUsers(type, btn) {
 
 function checkPermissions() {
     const role = Auth.getRole();
+
+    // Only offer the levels the API accepts for this role.
+    const allowed = { admin: ['admin', 'manager', 'user'], manager: ['manager', 'user'] }[role] || ['user'];
+    document.querySelectorAll('#idLoadSelect option').forEach(o => { if (!allowed.includes(o.value)) o.remove(); });
+
     if (role === 'user') {
         document.getElementById('usersTab').style.display    = 'none';
         document.getElementById('filterAll').style.display   = 'none';

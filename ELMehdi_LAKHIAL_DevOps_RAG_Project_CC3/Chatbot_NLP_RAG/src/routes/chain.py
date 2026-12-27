@@ -11,6 +11,7 @@ from database.db_schema.project_s import Project
 from models.ProjectModel import ProjectModel
 from countroller.RetrievalController import RAGController
 from fastapi import HTTPException
+from middlewares.auth_guard import require_role_access
 
 chain_router = APIRouter()
 
@@ -26,7 +27,8 @@ def read_chain():
 async def chat_with_docs(
     request: Request,
     id_load: roles,
-    payload: ChatRequest
+    payload: ChatRequest,
+    current=Depends(require_role_access)
 ):
 
     

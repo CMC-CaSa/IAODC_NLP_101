@@ -24,26 +24,10 @@ export default function AuthPage({ onLogin }) {
             toast.success(mode === "login" ? "Welcome back! 👋" : "Account created! 🎉");
             onLogin(res.data.access_token, res.data.username);
         } catch (err) {
-            const msg = err.response?.data?.detail || "Authentication failed";
-            toast.error(msg);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    // Demo login shortcut
-    const handleDemo = async () => {
-        setLoading(true);
-        try {
-            // Try to register demo user first, then login
-            try {
-                await authAPI.register("demo", "demo123", "demo@example.com");
-            } catch (_) { }
-            const res = await authAPI.login("demo", "demo123");
-            toast.success("Logged in as demo user 🚀");
-            onLogin(res.data.access_token, res.data.username);
-        } catch (err) {
-            toast.error("Demo login failed. Please register manually.");
+            const detail = err.response?.data?.detail;
+            // Validation errors (422) come back as a list of { msg }.
+            const msg = Array.isArray(detail) ? detail[0]?.msg : detail;
+            toast.error(msg || "Authentication failed");
         } finally {
             setLoading(false);
         }
@@ -127,15 +111,6 @@ export default function AuthPage({ onLogin }) {
                         ) : (
                             "✨ Create Account"
                         )}
-                    </button>
-
-                    <button
-                        type="button"
-                        className="btn btn-secondary btn-full"
-                        onClick={handleDemo}
-                        disabled={loading}
-                    >
-                        🚀 Try Demo
                     </button>
                 </form>
 
