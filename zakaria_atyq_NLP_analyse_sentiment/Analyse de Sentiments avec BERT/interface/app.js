@@ -317,29 +317,25 @@ function toast(msg, type = 'info') {
 
 /* ─── PREDICT API ───────────────────────────────────────────── */
 async function predict(text) {
+  let res;
   try {
-    const res = await fetch(`${API_BASE}/predict`, {
+    res = await fetch(`${API_BASE}/predict`, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({text}),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const d = await res.json();
-    return { sentiment: d.sentiment, confidence: d.confidence };
   } catch {
-    // Heuristic demo fallback
-    const POS_W = ['great','amazing','excellent','perfect','love','awesome','best','fantastic','wonderful','incredible','outstanding','beautiful','happy','brilliant','superb'];
-    const NEG_W = ['bad','terrible','awful','horrible','poor','worst','hate','broken','useless','disappointing','annoying','frustrating','defective','awful','rubbish'];
-    const lower = text.toLowerCase();
-    const pScore = POS_W.filter(w => lower.includes(w)).length;
-    const nScore = NEG_W.filter(w => lower.includes(w)).length;
-    const sentiment  = pScore >= nScore ? 'positive' : 'negative';
-    const confidence = 0.68 + Math.random() * 0.29;
-    return { sentiment, confidence };
+    throw new Error('Cannot reach the API. Start it with: python main.py');
   }
+  if (res.status === 503) throw new Error('The BERT model is not loaded on the server (see the README).');
+  if (!res.ok) throw new Error(`The API answered with an error (HTTP ${res.status}).`);
+  const d = await res.json();
+  // label: 1 = positive, 0 = negative ("sentiment" is in French)
+  return { sentiment: d.label === 1 ? 'positive' : 'negative', confidence: d.confidence, simulated: d.simulated };
 }
 
 /* ─── ANALYZE REVIEW (global) ───────────────────────────────── */
+const ANALYZE_LABEL = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Analyze with BERT`;
 window.analyzeReview = async function(productId) {
   const userEl   = $id(`u-${productId}`);
   const textEl   = $id(`t-${productId}`);
@@ -357,7 +353,20 @@ window.analyzeReview = async function(productId) {
   btnEl.innerHTML = `<div class="spinner"></div> Analyzing with BERT…`;
   resultEl.classList.remove('show');
 
-  const {sentiment, confidence} = await predict(text);
+  const resetButton = () => {
+    btnEl.classList.remove('loading');
+    btnEl.innerHTML = ANALYZE_LABEL;
+  };
+
+  let prediction;
+  try {
+    prediction = await predict(text);
+  } catch (err) {
+    toast(err.message, 'error');
+    resetButton();
+    return;
+  }
+  const {sentiment, confidence, simulated} = prediction;
   const isPos    = sentiment === 'positive';
   const stars    = sentimentStars(sentiment, confidence);
   const pct      = (confidence * 100).toFixed(1);
@@ -434,13 +443,12 @@ window.analyzeReview = async function(productId) {
   updateStats(false);
 
   toast(
-    `${isPos ? '😊 Positive' : '😞 Negative'} sentiment — ${pct}% confidence`,
+    `${simulated ? '[Demo, not BERT] ' : ''}${isPos ? '😊 Positive' : '😞 Negative'} sentiment — ${pct}% confidence`,
     isPos ? 'success' : 'info'
   );
 
   // Reset
-  btnEl.classList.remove('loading');
-  btnEl.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Analyze with BERT`;
+  resetButton();
   textEl.value = '';
   userEl.value = '';
 };

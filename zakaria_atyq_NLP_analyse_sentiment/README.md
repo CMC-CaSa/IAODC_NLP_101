@@ -97,7 +97,7 @@ zakaria_atyq_NLP_analyse_sentiment/
 
 | Requirement | Version |
 |-------------|---------|
-| Python | 3.8+ |
+| Python | 3.10+ |
 | pip | Latest |
 
 ### Step 1: Clone the Repository
@@ -137,8 +137,11 @@ PORT=8000
 
 # Model Configuration
 MODEL_DIR=./model
-MODEL_FALLBACK=bert-base-uncased
+# Hugging Face model used when MODEL_DIR has no weights (see "Poids du modèle")
+MODEL_FALLBACK=textattack/bert-base-uncased-SST-2
 MAX_LEN=128
+# 1 = without a model, answer from a keyword list (answers are marked "simulated")
+DEMO_MODE=0
 
 # CORS Configuration
 CORS_ORIGINS=*
@@ -146,6 +149,16 @@ CORS_ORIGINS=*
 # Logging
 LOG_LEVEL=INFO
 ```
+
+### Poids du modèle
+
+The repository only contains the configuration and the tokenizer: the weights are too large for Git. Without them, `/predict` answers `503` and `/health` reports `model_not_loaded`. Choose one option:
+
+1. **Your own model**: copy `model.safetensors` into `Analyse de Sentiments avec BERT/model/`.
+2. **Your own model on Hugging Face** (recommended to share it): publish the folder, then set `MODEL_FALLBACK=<user>/<model>`.
+3. **A public model, to try the app right away**: `MODEL_FALLBACK=textattack/bert-base-uncased-SST-2` (English, downloaded at first start).
+
+A base model such as `bert-base-uncased` is refused: its sentiment classifier is not trained, so its answers would be random. The model is English only; results on French or Arabic text are not reliable.
 
 ---
 
@@ -237,7 +250,8 @@ curl -X POST "http://localhost:8000/predict" \
   "confidence": 0.9987,
   "proba_pos": 0.9987,
   "proba_neg": 0.0013,
-  "inference_ms": 45.32
+  "inference_ms": 45.32,
+  "simulated": false
 }
 ```
 

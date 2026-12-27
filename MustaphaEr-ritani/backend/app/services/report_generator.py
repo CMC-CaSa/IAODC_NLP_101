@@ -5,10 +5,38 @@ Generates downloadable PDF reports for match results.
 
 import io
 import logging
-from typing import List, Dict, Any
+import re
+from pathlib import Path
+from typing import Dict, Any
 from datetime import datetime
+from xml.sax.saxutils import escape
 
 logger = logging.getLogger(__name__)
+
+# The standard PDF fonts have no Arabic letters.
+FONT, FONT_BOLD = "DejaVuSans", "DejaVuSans-Bold"
+_ASSETS = Path(__file__).resolve().parents[1] / "assets"
+_ARABIC = re.compile(r"[\u0600-\u06FF\u0750-\u077F]")
+
+
+def _register_fonts() -> None:
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    for name in (FONT, FONT_BOLD):
+        if name not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont(name, str(_ASSETS / f"{name}.ttf")))
+
+
+def _pdf_text(text: Any) -> str:
+    """ReportLab draws letters one by one, left to right: join and reorder Arabic first."""
+    text = str(text)
+    if not _ARABIC.search(text):
+        return text
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+
+    return get_display(arabic_reshaper.reshape(text))
 
 
 def generate_match_report(match_data: Dict[str, Any]) -> bytes:
@@ -32,6 +60,7 @@ def generate_match_report(match_data: Dict[str, Any]) -> bytes:
         )
         from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
+        _register_fonts()
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(
             buffer,
@@ -50,6 +79,8 @@ def generate_match_report(match_data: Dict[str, Any]) -> bytes:
         dark_text = HexColor("#1e293b")
 
         styles = getSampleStyleSheet()
+        styles["Normal"].fontName = FONT
+        styles["Title"].fontName = styles["Heading2"].fontName = FONT_BOLD
 
         # Custom styles
         title_style = ParagraphStyle(
@@ -100,8 +131,8 @@ def generate_match_report(match_data: Dict[str, Any]) -> bytes:
         # Candidate & Job Info
         story.append(Paragraph("Match Summary", section_style))
         info_data = [
-            ["Candidate", match_data.get("candidate_name", "N/A")],
-            ["Position", match_data.get("job_title", "N/A")],
+            ["Candidate", _pdf_text(match_data.get("candidate_name", "N/A"))],
+            ["Position", _pdf_text(match_data.get("job_title", "N/A"))],
             ["Language", match_data.get("language", "en").upper()],
             ["Match Score", f"{match_data.get('match_score', 0):.1f}%"],
         ]
@@ -110,7 +141,8 @@ def generate_match_report(match_data: Dict[str, Any]) -> bytes:
             TableStyle([
                 ("BACKGROUND", (0, 0), (0, -1), light_bg),
                 ("TEXTCOLOR", (0, 0), (0, -1), primary),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (0, 0), (-1, -1), FONT),
+                ("FONTNAME", (0, 0), (0, -1), FONT_BOLD),
                 ("FONTSIZE", (0, 0), (-1, -1), 11),
                 ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#e2e8f0")),
                 ("ROWBACKGROUNDS", (0, 0), (-1, -1), [white, light_bg]),
@@ -128,6 +160,7 @@ def generate_match_report(match_data: Dict[str, Any]) -> bytes:
             "Score",
             parent=styles["Normal"],
             fontSize=36,
+            leading=44,
             textColor=score_color,
             alignment=TA_CENTER,
             spaceAfter=8,
@@ -136,9 +169,9 @@ def generate_match_report(match_data: Dict[str, Any]) -> bytes:
 
         # Matched Skills
         matched = match_data.get("matched_skills", [])
-        story.append(Paragraph(f"✅ Matched Skills ({len(matched)})", section_style))
+        story.append(Paragraph(f"✔ Matched Skills ({len(matched)})", section_style))
         if matched:
-            skills_text = "  •  ".join([s.title() for s in matched])
+            skills_text = "  •  ".join([escape(_pdf_text(s.title())) for s in matched])
             story.append(Paragraph(skills_text, body_style))
         else:
             story.append(Paragraph("No matched skills found.", body_style))
@@ -147,9 +180,9 @@ def generate_match_report(match_data: Dict[str, Any]) -> bytes:
 
         # Missing Skills
         missing = match_data.get("missing_skills", [])
-        story.append(Paragraph(f"❌ Missing Skills ({len(missing)})", section_style))
+        story.append(Paragraph(f"✘ Missing Skills ({len(missing)})", section_style))
         if missing:
-            skills_text = "  •  ".join([s.title() for s in missing])
+            skills_text = "  •  ".join([escape(_pdf_text(s.title())) for s in missing])
             story.append(Paragraph(skills_text, body_style))
         else:
             story.append(Paragraph("All required skills are present!", body_style))

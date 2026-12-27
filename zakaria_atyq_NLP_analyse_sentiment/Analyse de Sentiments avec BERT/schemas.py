@@ -12,6 +12,7 @@ class PredictResponse(BaseModel):
     proba_pos: float
     proba_neg: float
     inference_ms: float
+    simulated: bool = False
 
 class HealthResponse(BaseModel):
     status: str

@@ -122,6 +122,8 @@ async def update_job(job_id: str, job: JobBase):
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Job not found")
 
+    # Scores computed with the previous description are no longer valid.
+    await db["matches"].delete_many({"job_id": job_id})
     return {"success": True, "message": "Job updated"}
 
 
@@ -137,4 +139,5 @@ async def delete_job(job_id: str):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Job not found")
 
+    await db["matches"].delete_many({"job_id": job_id})
     return {"success": True, "message": "Job deleted"}

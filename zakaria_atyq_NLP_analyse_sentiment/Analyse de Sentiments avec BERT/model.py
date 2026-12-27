@@ -8,6 +8,8 @@ from src.controller.config import MODEL_DIR, MODEL_NAME, MAX_LEN
 
 log = logging.getLogger("sentiment-api")
 
+WEIGHT_FILES = ("model.safetensors", "pytorch_model.bin")
+
 class SentimentModel:
     def __init__(self):
         self.tokenizer: Optional[BertTokenizer] = None
@@ -19,24 +21,37 @@ class SentimentModel:
 
     def load(self):
         t0 = time.time()
-        if os.path.isdir(MODEL_DIR):
+        if any(os.path.isfile(os.path.join(MODEL_DIR, name)) for name in WEIGHT_FILES):
             source = MODEL_DIR
-            log.info(f"📂 Chargement depuis '{source}'...")
-        else:
+        elif MODEL_NAME:
             source = MODEL_NAME
-            log.warning(f"⚠️ '{MODEL_DIR}' introuvable — fallback HuggingFace ({MODEL_NAME})")
+        else:
+            raise RuntimeError(
+                f"Aucun poids dans '{MODEL_DIR}' ({' ou '.join(WEIGHT_FILES)}). "
+                "Voir « Poids du modèle » dans le README."
+            )
+        log.info(f"📂 Chargement depuis '{source}'...")
 
         try:
-            self.tokenizer = BertTokenizer.from_pretrained(source)
-            self.model = BertForSequenceClassification.from_pretrained(source)
-            self.model.to(self.device)
-            self.model.eval()
+            tokenizer = BertTokenizer.from_pretrained(source)
+            model, info = BertForSequenceClassification.from_pretrained(source, output_loading_info=True)
+            # A base model such as bert-base-uncased has no trained classifier:
+            # Transformers fills it with random values and every answer would be random.
+            if info["missing_keys"]:
+                raise RuntimeError(f"'{source}' n'est pas entraîné pour la classification de sentiments.")
+            model.to(self.device)
+            model.eval()
+            self.tokenizer, self.model = tokenizer, model
             self.source = source
             self.load_time = round(time.time() - t0, 2)
             log.info(f"✅ Modèle prêt sur {self.device} en {self.load_time}s")
         except Exception as e:
             log.error(f"❌ Erreur chargement modèle: {e}")
             raise
+
+    @property
+    def ready(self) -> bool:
+        return self.model is not None
 
     def predict(self, text: str) -> dict:
         t0 = time.time()

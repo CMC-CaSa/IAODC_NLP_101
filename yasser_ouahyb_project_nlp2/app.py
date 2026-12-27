@@ -3,6 +3,7 @@ import joblib
 import json
 import re
 import os
+import unicodedata
 import numpy as np
 
 app = Flask(__name__)
@@ -52,15 +53,17 @@ def detect_language(text):
     words = re.findall(r"[\w']+", text_lower)
 
     # 2. Darija written in Latin/Franco-Arab
+    # Words that also exist in French or English (cmc, fin, had, wash, dial) must stay out:
+    # a single match is enough to answer in Arabic.
     darija_keywords = {
         'salam', 'mrhba', 'marhba', 'labas', 'lbas', 'kidayr', 'kidayer',
-        'wach', 'wash', 'kifach', 'kifash', 'fach', 'fash', 'mnin', 'fin',
+        'wach', 'kifach', 'kifash', 'fach', 'fash', 'mnin',
         'imta', 'emta', 'chhal', 'chkon', 'chkoun', 'chno', 'chnoo', 'chnou',
         'bghit', 'bgha', 'nkdr', 'nqdr',
-        'kayn', 'kayna', 'makaynch', 'dyal', 'dial', 'dyali',
-        'zwina', 'mzyan', 'bzzaf', 'bezaf', 'mashi', 'wakha', 'iyeh',
-        'rani', 'raho', 'rah', 'had', 'hado',
-        'cmc', 'takwin', 'tkowin', 'ntsajal', 'nsjl', 'tsajal',
+        'kayn', 'kayna', 'makaynch', 'dyal', 'dyali',
+        'zwina', 'mzyan', 'mzyana', 'jat', 'bzzaf', 'bezaf', 'mashi', 'wakha', 'iyeh',
+        'rani', 'raho', 'rah', 'hado',
+        'takwin', 'tkowin', 'ntsajal', 'nsjl', 'tsajal',
         'nwsal', 'nzid', 'nchof', 'nchouf',
         'chokran', 'choukran', 'bslama', 'beslama',
         '3arrafni', '3la', '9al', '3lach', 'b7al', 'l9it',
@@ -71,7 +74,8 @@ def detect_language(text):
 
     # 3. Try langdetect (optional — graceful fallback if not installed)
     try:
-        from langdetect import detect
+        from langdetect import DetectorFactory, detect
+        DetectorFactory.seed = 0  # same question, same language
         detected = detect(text)
         if detected in ('fr', 'ar', 'en'):
             return detected
@@ -111,43 +115,60 @@ def get_fallback_message(lang):
 
 
 # ─────────────────────────────────────────────
+# Sector Detection
+# ─────────────────────────────────────────────
+# start of the sector name in formations.json (no accents) → keywords
+SECTORS = {
+    'digital':   ['digital', 'raqmi', 'ديجيتال', 'الرقمي', 'web', 'programmation', 'برمجة',
+                  'informatique', 'cyber', 'data', 'ia', 'ui', 'ux'],
+    'industrie': ['industrie', 'صناع', 'mecanique', 'electromecanique', 'ميكانيك', 'كهروميك',
+                  'automatisation'],
+    'gestion':   ['gestion', 'commerce', 'commercial', 'commerciaux', 'تسيير', 'تجارة', 'comptabilite',
+                  'marketing', 'finance', 'محاسبة'],
+    'tourisme':  ['tourisme', 'touristique', 'cuisine', 'سياح', 'hotel', 'restaurant', 'restauration', 'طبخ'],
+    'batiment':  ['btp', 'batiment', 'genie civil', 'construction', 'بناء', 'أشغال'],
+    'transport': ['logistique', 'transport', 'supply chain', 'لوجستيك', 'نقل'],
+}
+
+
+def strip_accents(text):
+    decomposed = unicodedata.normalize('NFD', text)
+    # Only Latin accents: Arabic letters such as أ must keep their marks.
+    return unicodedata.normalize('NFC', re.sub(r'(?<=[a-zA-Z])[\u0300-\u036f]+', '', decomposed))
+
+
+def has_keyword(text, keyword):
+    """Latin keywords match whole words ('ui' is not in 'cuisine'); from 5 letters on they
+    also match longer forms (digital → digitales). Arabic keywords are roots: they match anywhere."""
+    if re.search(r'[\u0600-\u06FF]', keyword):
+        return keyword in text
+    end = '' if len(keyword) >= 5 else r'\b'
+    return re.search(rf'\b{re.escape(keyword)}{end}', text) is not None
+
+
+def detect_sector(message):
+    text = strip_accents(message.lower())
+    for sector, keywords in SECTORS.items():
+        if any(has_keyword(text, keyword) for keyword in keywords):
+            return sector
+    return None
+
+
+def formations_in(sector):
+    return [f for f in formations_data if strip_accents(f['secteur']['fr'].lower()).startswith(sector)]
+
+
+# ─────────────────────────────────────────────
 # Dynamic Formations Response Builder
 # ─────────────────────────────────────────────
 def get_formations_response(lang, user_message=''):
     if not formations_data:
         return get_fallback_message(lang)
 
-    msg_lower = user_message.lower()
-
-    sector_keywords = {
-        'digital':    ['digital', 'raqmi', 'ديجيتال', 'الرقمي', 'الرقمية', 'web',
-                       'programmation', 'برمجة', 'informatique', 'cyber', 'data', 'ia', 'ui', 'ux'],
-        'industrie':  ['industrie', 'صناع', 'mécanique', 'mecanique', 'الصناعة',
-                       'ميكانيك', 'كهروميك', 'automatisation'],
-        'gestion':    ['gestion', 'commerce', 'تسيير', 'تجارة', 'comptabilité',
-                       'marketing', 'finance', 'التسيير', 'محاسبة'],
-        'tourisme':   ['tourisme', 'cuisine', 'سياح', 'hotel', 'restaurant', 'طبخ', 'السياحة'],
-        'btp':        ['btp', 'bâtiment', 'batiment', 'génie civil', 'construction',
-                       'بناء', 'أشغال', 'البناء'],
-        'logistique': ['logistique', 'transport', 'supply chain', 'لوجستيك', 'نقل', 'اللوجستيك'],
-    }
-
-    matched_sector = None
-    for sector, kws in sector_keywords.items():
-        if any(kw in msg_lower for kw in kws):
-            matched_sector = sector
-            break
-
-    if matched_sector:
-        filtered = [
-            f for f in formations_data
-            if matched_sector in f.get('secteur', {}).get('fr', '').lower()
-            or matched_sector in f.get('secteur', {}).get('ar', '').lower()
-        ]
-        if not filtered:
-            filtered = formations_data
-    else:
-        filtered = formations_data
+    matched_sector = detect_sector(user_message)
+    filtered = formations_in(matched_sector) if matched_sector else formations_data
+    if not filtered:
+        matched_sector, filtered = None, formations_data
 
     titles_ar = '، '.join(f['titre']['ar'] for f in filtered)
     titles_fr = ', '.join(f['titre']['fr'] for f in filtered)
