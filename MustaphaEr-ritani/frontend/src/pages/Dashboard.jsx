@@ -134,7 +134,7 @@ export default function Dashboard() {
                                             <div>
                                                 <div style={{ fontWeight: 600 }}>{c.name}</div>
                                                 <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                                                    {c.email || "No email"}
+                                                    {c.email || "No email"} · best match: {c.job_title}
                                                 </div>
                                             </div>
                                         </div>

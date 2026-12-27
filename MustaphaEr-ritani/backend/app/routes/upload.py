@@ -8,8 +8,10 @@ import traceback
 from typing import List
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, status
 from bson import ObjectId
+from bson.errors import InvalidId
 
 from app.database.connection import get_database
+from app.services.scoring import best_matches
 from app.services.parser import extract_text
 from app.services.text_cleaning import clean_text, detect_language
 from app.services.skill_extractor import extract_skills
@@ -122,7 +124,6 @@ async def upload_cv(
                 "embedding": embedding,
                 "language": language,
                 "filename": file.filename,
-                "score": None,
             }
             logger.info("Inserting into MongoDB...")
             result = await db["candidates"].insert_one(candidate_doc)
@@ -154,14 +155,23 @@ async def upload_cv(
         )
 
 
+def _candidate_object_id(candidate_id: str) -> ObjectId:
+    try:
+        return ObjectId(candidate_id)
+    except InvalidId:
+        raise HTTPException(status_code=400, detail="Invalid candidate ID")
+
+
 @router.get("/candidates")
 async def list_candidates():
     """List all uploaded candidates."""
     try:
         db = get_database()
+        best = await best_matches(db)
         candidates = []
         async for doc in db["candidates"].find({}, {"embedding": 0, "cleaned_text": 0}):
             doc["id"] = str(doc.pop("_id"))
+            doc["score"] = best.get(doc["id"], {}).get("score")  # best match, if any
             candidates.append(doc)
         return {"candidates": candidates, "total": len(candidates)}
     except Exception as e:
@@ -172,27 +182,22 @@ async def list_candidates():
 @router.get("/candidates/{candidate_id}")
 async def get_candidate(candidate_id: str):
     """Get a specific candidate by ID."""
-    try:
-        db = get_database()
-        doc = await db["candidates"].find_one(
-            {"_id": ObjectId(candidate_id)}, {"embedding": 0}
-        )
-        if not doc:
-            raise HTTPException(status_code=404, detail="Candidate not found")
-        doc["id"] = str(doc.pop("_id"))
-        return doc
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid candidate ID")
+    db = get_database()
+    doc = await db["candidates"].find_one(
+        {"_id": _candidate_object_id(candidate_id)}, {"embedding": 0}
+    )
+    if not doc:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+    doc["id"] = str(doc.pop("_id"))
+    return doc
 
 
 @router.delete("/candidates/{candidate_id}")
 async def delete_candidate(candidate_id: str):
     """Delete a candidate by ID."""
-    try:
-        db = get_database()
-        result = await db["candidates"].delete_one({"_id": ObjectId(candidate_id)})
-        if result.deleted_count == 0:
-            raise HTTPException(status_code=404, detail="Candidate not found")
-        return {"success": True, "message": "Candidate deleted"}
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid candidate ID")
+    db = get_database()
+    result = await db["candidates"].delete_one({"_id": _candidate_object_id(candidate_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+    await db["matches"].delete_many({"candidate_id": candidate_id})
+    return {"success": True, "message": "Candidate deleted"}

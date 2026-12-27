@@ -4,15 +4,15 @@ Core NLP matching logic: computes similarity scores, ranks candidates.
 """
 
 import logging
-from typing import Optional, List
-from fastapi import APIRouter, HTTPException, status
+from urllib.parse import quote
+
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from bson import ObjectId
 
 from app.database.connection import get_database
 from app.models.job import MatchRequest, BulkMatchRequest
-from app.services.similarity import compute_match_score, rank_candidates
-from app.services.skill_extractor import compare_skills, extract_skills
+from app.services.scoring import best_matches, save_match, score_candidate
 from app.services.report_generator import generate_match_report
 
 logger = logging.getLogger(__name__)
@@ -59,30 +59,8 @@ async def match_single(request: MatchRequest):
     if not job.get("embedding"):
         raise HTTPException(status_code=422, detail="Job has no embedding. Re-create job.")
 
-    # Compute cosine similarity score (Document Level - kept for reference or hybrid if needed)
-    doc_score = compute_match_score(candidate["embedding"], job["embedding"])
-
-    # Compare skills (Semantic & Normalized)
-    cv_skills = candidate.get("skills", [])
-    job_skills = job.get("required_skills", [])
-    matched, missing, skill_score = compare_skills(cv_skills, job_skills)
-
-    # Definitive Score: User requested "number_of_matched_skills / total_job_skills"
-    # But usually a mix is safer?
-    # User said: "match_score = number_of_matched_skills / total_job_skills * 100"
-    # So we use skill_score as the MAIN score.
-    final_score = skill_score
-
-    # But if skills match is 0 (e.g. general job description), maybe fallback to doc score?
-    if not job_skills and doc_score > 0:
-        final_score = doc_score * 100 # Convert 0-1 to 0-100
-
-
-    # Update candidate score in DB
-    await db["candidates"].update_one(
-        {"_id": ObjectId(request.candidate_id)},
-        {"$set": {"score": final_score}},
-    )
+    final_score, matched, missing = score_candidate(candidate, job)
+    await save_match(db, request.candidate_id, request.job_id, final_score)
 
     return {
         "candidate_id": request.candidate_id,
@@ -92,8 +70,8 @@ async def match_single(request: MatchRequest):
         "match_score": final_score,
         "matched_skills": matched,
         "missing_skills": missing,
-        "cv_skills": cv_skills,
-        "job_skills": job_skills,
+        "cv_skills": candidate.get("skills", []),
+        "job_skills": job.get("required_skills", []),
         "language": candidate.get("language", "en"),
     }
 
@@ -132,21 +110,13 @@ async def match_bulk(request: BulkMatchRequest):
         return {"job_id": request.job_id, "job_title": job["title"], "rankings": [], "total": 0}
 
     # Rank candidates
-    job_skills = job.get("required_skills", [])
     results = []
 
     for candidate in candidates:
         if not candidate.get("embedding"):
             continue
 
-        doc_score = compute_match_score(candidate["embedding"], job["embedding"])
-        cv_skills = candidate.get("skills", [])
-        matched, missing, skill_score = compare_skills(cv_skills, job_skills)
-        
-        # Final Score Logic
-        final_score = skill_score
-        if not job_skills and doc_score > 0:
-             final_score = doc_score * 100
+        final_score, matched, missing = score_candidate(candidate, job)
 
         results.append({
             "candidate_id": str(candidate["_id"]),
@@ -155,15 +125,11 @@ async def match_bulk(request: BulkMatchRequest):
             "match_score": final_score,
             "matched_skills": matched,
             "missing_skills": missing,
-            "skill_count": len(cv_skills),
+            "skill_count": len(candidate.get("skills", [])),
             "language": candidate.get("language", "en"),
         })
 
-        # Update score in DB
-        await db["candidates"].update_one(
-            {"_id": candidate["_id"]},
-            {"$set": {"score": final_score}},
-        )
+        await save_match(db, str(candidate["_id"]), request.job_id, final_score)
 
     # Sort by score descending
     results.sort(key=lambda x: x["match_score"], reverse=True)
@@ -192,10 +158,7 @@ async def download_report(candidate_id: str, job_id: str):
     if not candidate.get("embedding") or not job.get("embedding"):
         raise HTTPException(status_code=422, detail="Missing embeddings for report generation.")
 
-    score = compute_match_score(candidate["embedding"], job["embedding"])
-    cv_skills = candidate.get("skills", [])
-    job_skills = job.get("required_skills", [])
-    matched, missing, _ = compare_skills(cv_skills, job_skills)
+    score, matched, missing = score_candidate(candidate, job)
 
     match_data = {
         "candidate_name": candidate["name"],
@@ -212,10 +175,13 @@ async def download_report(candidate_id: str, job_id: str):
         raise HTTPException(status_code=500, detail=f"Report generation failed: {str(e)}")
 
     filename = f"report_{candidate['name'].replace(' ', '_')}_{job['title'].replace(' ', '_')}.pdf"
+    # HTTP headers are latin-1: names in Arabic must use the encoded filename* form (RFC 5987).
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={
+            "Content-Disposition": f"attachment; filename=\"report.pdf\"; filename*=UTF-8''{quote(filename, safe='')}"
+        },
     )
 
 
@@ -227,22 +193,25 @@ async def get_dashboard_stats():
     total_candidates = await db["candidates"].count_documents({})
     total_jobs = await db["jobs"].count_documents({})
 
-    # Average score of candidates that have been matched
-    pipeline = [
-        {"$match": {"score": {"$ne": None}}},
-        {"$group": {"_id": None, "avg_score": {"$avg": "$score"}}},
-    ]
-    avg_result = await db["candidates"].aggregate(pipeline).to_list(1)
-    avg_score = round(avg_result[0]["avg_score"], 2) if avg_result else 0
+    # Average over all the matches computed so far
+    pipeline = [{"$group": {"_id": None, "avg_score": {"$avg": "$score"}}}]
+    avg_result = await db["matches"].aggregate(pipeline).to_list(1)
+    avg_score = round(avg_result[0]["avg_score"] or 0, 2) if avg_result else 0
 
-    # Top candidates
+    # Top candidates, each with the job it matches best
     top_candidates = []
-    async for doc in db["candidates"].find(
-        {"score": {"$ne": None}},
-        {"embedding": 0, "cleaned_text": 0, "cv_text": 0}
-    ).sort("score", -1).limit(5):
-        doc["id"] = str(doc.pop("_id"))
-        top_candidates.append(doc)
+    for candidate_id, best in list((await best_matches(db)).items())[:5]:
+        candidate = await db["candidates"].find_one(
+            {"_id": ObjectId(candidate_id)},
+            {"embedding": 0, "cleaned_text": 0, "cv_text": 0},
+        )
+        job = await db["jobs"].find_one({"_id": ObjectId(best["job_id"])}, {"title": 1})
+        if not candidate or not job:
+            continue
+        candidate["id"] = str(candidate.pop("_id"))
+        candidate["score"] = best["score"]
+        candidate["job_title"] = job["title"]
+        top_candidates.append(candidate)
 
     return {
         "total_candidates": total_candidates,

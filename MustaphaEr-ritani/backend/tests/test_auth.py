@@ -47,6 +47,9 @@ class FakeCollection:
     def find(self, *_):
         return self
 
+    def sort(self, *_):
+        return self
+
     def __aiter__(self):
         async def rows():
             for doc in self.docs:
@@ -57,7 +60,7 @@ class FakeCollection:
 
 @pytest.fixture
 def client(monkeypatch):
-    db = {"users": FakeCollection(), "candidates": FakeCollection()}
+    db = {"users": FakeCollection(), "candidates": FakeCollection(), "matches": FakeCollection()}
     monkeypatch.setattr(auth, "get_database", lambda: db)
     monkeypatch.setattr(upload, "get_database", lambda: db)
     return TestClient(app)

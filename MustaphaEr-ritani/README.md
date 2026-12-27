@@ -308,8 +308,7 @@ VITE_API_URL=http://localhost:8000/api
   "skills": ["python", "machine learning", "sql"],
   "embedding": [0.123, -0.456, ...],  // 384 floats
   "language": "en",
-  "filename": "john_cv.pdf",
-  "score": 82.5
+  "filename": "john_cv.pdf"
 }
 ```
 
@@ -324,6 +323,17 @@ VITE_API_URL=http://localhost:8000/api
   "company": "TechCorp",
   "location": "Remote",
   "embedding": [0.789, -0.012, ...]  // 384 floats
+}
+```
+
+### Matches Collection
+One score per (candidate, job) pair:
+```json
+{
+  "candidate_id": "…",
+  "job_id": "…",
+  "score": 82.5,
+  "updated_at": "2026-12-27T10:00:00Z"
 }
 ```
 
