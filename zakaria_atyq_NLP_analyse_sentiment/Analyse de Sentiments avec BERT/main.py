@@ -6,11 +6,10 @@ from datetime import datetime
 import uvicorn
 import os
 import time
-import random
 from dotenv import load_dotenv
 from model import sentiment_model
 from schemas import PredictRequest, PredictResponse, HealthResponse, ModelInfoResponse
-from src.controller.config import HOST, PORT, CORS_ORIGINS, LOG_LEVEL
+from src.controller.config import HOST, PORT, CORS_ORIGINS, DEMO_MODE
 
 load_dotenv()
 app = FastAPI(title="MegaShop API - BERT Sentiment Analysis", version="1.0.0")
@@ -64,33 +63,37 @@ async def startup_event():
         print(f"❌ Erreur chargement modèle: {e}")
 
 async def analyze_sentiment_with_bert(text: str):
-    try:
+    if sentiment_model.ready:
         result = sentiment_model.predict(text)
         sentiment = "pos" if result["sentiment"] == "positif" else "neg"
-        return {"sentiment": sentiment, "confidence": result["confidence"], "inference_ms": result["inference_ms"]}
-    except:
+        return {"sentiment": sentiment, "confidence": result["confidence"], "inference_ms": result["inference_ms"], "simulated": False}
+    if DEMO_MODE:
         return simulate_sentiment(text)
+    raise HTTPException(503, "Modèle de sentiment non chargé. Voir « Poids du modèle » dans le README.")
 
 def simulate_sentiment(text: str):
+    """Demo only: keyword count, always the same answer for the same text."""
     words = text.lower().split()
     positive_words = ['good', 'great', 'excellent', 'amazing', 'love', 'best']
     negative_words = ['bad', 'terrible', 'awful', 'hate', 'worst', 'poor']
     pos_count = sum(1 for w in words if w in positive_words)
     neg_count = sum(1 for w in words if w in negative_words)
-    if pos_count > neg_count:
-        return {"sentiment": "pos", "confidence": 0.85, "inference_ms": 50}
-    elif neg_count > pos_count:
-        return {"sentiment": "neg", "confidence": 0.85, "inference_ms": 50}
-    else:
-        return {"sentiment": "pos" if random.random() > 0.5 else "neg", "confidence": 0.65, "inference_ms": 50}
+    sentiment = "neg" if neg_count > pos_count else "pos"
+    confidence = 0.5 if pos_count == neg_count else 0.85
+    return {"sentiment": sentiment, "confidence": confidence, "inference_ms": 0, "simulated": True}
+
+def model_name() -> str:
+    if sentiment_model.ready:
+        return sentiment_model.source
+    return "demo" if DEMO_MODE else "none"
 
 @app.get("/")
 async def root():
-    return {"app": "MegaShop API", "status": "online", "model": "BERT-base"}
+    return {"app": "MegaShop API", "status": "online", "model": model_name()}
 
 @app.get("/health", response_model=HealthResponse)
 async def health():
-    return HealthResponse(status="healthy", device=str(sentiment_model.device), model="BERT-base", uptime_s=round(time.time() - start_time, 2))
+    return HealthResponse(status="healthy" if sentiment_model.ready else "model_not_loaded", device=str(sentiment_model.device), model=model_name(), uptime_s=round(time.time() - start_time, 2))
 
 @app.get("/model/info", response_model=ModelInfoResponse)
 async def model_info():
@@ -122,6 +125,7 @@ async def create_review(review: ReviewBase):
     sentiment_result = await analyze_sentiment_with_bert(review_dict["text"])
     review_dict["sentiment"] = sentiment_result["sentiment"]
     review_dict["confidence"] = sentiment_result["confidence"]
+    review_dict["simulated"] = sentiment_result["simulated"]
     review_dict["analyzed_at"] = datetime.now()
     review_dict["_id"] = "mock_id"
     return review_dict
@@ -137,7 +141,8 @@ async def predict_sentiment(request: PredictRequest):
         confidence=result["confidence"],
         proba_pos=result["confidence"] if result["sentiment"] == "pos" else 1 - result["confidence"],
         proba_neg=1 - result["confidence"] if result["sentiment"] == "pos" else result["confidence"],
-        inference_ms=result["inference_ms"]
+        inference_ms=result["inference_ms"],
+        simulated=result["simulated"]
     )
 
 @app.get("/stats")
@@ -145,7 +150,7 @@ async def get_stats():
     return {
         "total_products": len(mock_products),
         "total_predictions": sentiment_model.total_predictions,
-        "model": {"name": "BERT-base", "device": str(sentiment_model.device)}
+        "model": {"name": model_name(), "device": str(sentiment_model.device)}
     }
 
 if __name__ == "__main__":
