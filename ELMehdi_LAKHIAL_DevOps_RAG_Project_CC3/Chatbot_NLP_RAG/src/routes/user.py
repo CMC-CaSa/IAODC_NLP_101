@@ -1,8 +1,6 @@
-from fastapi import APIRouter, Request , Query
-from database.deps import get_db
+from fastapi import APIRouter
 from models.UserModel import UserModel
 import os
-from models.enums.roles import roles 
 
 
 
@@ -51,19 +49,3 @@ async def ensure_users_collection_and_admin(app):
         print("Bootstrap admin created:", admin_email)
     else:
         print("Admin already exists:", admin.get("email"))
-
-
-
-@router_user.get("/test-users")
-async def test_users(request: Request, email: str = Query(...)):
-    db = get_db(request)
-    user_model = UserModel(db)
-
-    normalized = email.strip().lower()
-    u = await user_model.get_by_email(normalized)
-
-    if not u:
-        return {"found": False}
-
-    u["_id"] = str(u["_id"])
-    return {"found": True, "user": u}

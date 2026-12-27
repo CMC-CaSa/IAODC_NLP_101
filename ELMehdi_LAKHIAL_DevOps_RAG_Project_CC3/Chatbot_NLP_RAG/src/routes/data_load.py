@@ -16,7 +16,7 @@ from models.ProjectModel import ProjectModel
 from database.db_schema.project_s import Project
 from database.db_schema.chunk_rag import DataChunk , ChunkMetadata
 from models.chunkModel import chunkModel
-from middlewares.auth_guard import get_current_user
+from middlewares.auth_guard import get_current_user, require_role_access
 from typing import Optional
 from bson import ObjectId
 
@@ -27,7 +27,7 @@ data_load_router = APIRouter()
 
 @data_load_router.post("/data-load/{id_load}")
 
-async def read_data_load(request: Request, id_load: roles , file: UploadFile, app_settings: settings = Depends(get_settings)):
+async def read_data_load(request: Request, id_load: roles , file: UploadFile, app_settings: settings = Depends(get_settings), current=Depends(require_role_access)):
 
         project_model =  await ProjectModel.instance(db_client=request.app.mongodb_client)
 
@@ -95,7 +95,7 @@ async def read_data_load(request: Request, id_load: roles , file: UploadFile, ap
         
 
 @data_load_router.post("/proccese/{id_load}")
-async def validate_data_load(request: Request ,id_load: roles , payload: DataValidationRequest ):
+async def validate_data_load(request: Request ,id_load: roles , payload: DataValidationRequest, current=Depends(require_role_access)):
         
         file_id = payload.file_name
         Process_controller = ProcessController(project_id=id_load)

@@ -47,7 +47,6 @@ async def startup_db_client():
         await ensure_chat_collections(app.mongodb)
         await ensure_users_collection_and_admin(app)
         print("Connected to MongoDB")
-        print("MONGODB_URI =", settings.MONGODB_URI)
         print("MONGODB_DB_NAME =", settings.MONGODB_DB_NAME)
         
 @app.on_event("shutdown")
