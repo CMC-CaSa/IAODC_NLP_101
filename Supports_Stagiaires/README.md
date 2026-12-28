@@ -2,12 +2,12 @@
 
 Des fichiers Python courts, pour passer du code de cours au code attendu en entreprise.
 Chaque fichier explique une notion avec un schéma, un exemple qui tourne, un exercice qui se
-vérifie tout seul et une question d'entretien.
+vérifie tout seul et une question d'entretien. Une carte PDF d'une page résume chaque notion.
 
 ## Comment travailler
 
-1. Lis le schéma en haut du fichier.
-2. Lance le fichier et compare le résultat avec le code.
+1. Lis la carte PDF : une page avec le schéma, l'exemple et le vocabulaire.
+2. Lance le fichier Python du même nom et compare le résultat avec le code.
 3. Complète la fonction marquée **À TOI**, puis relance : le fichier te dit si c'est réussi.
 4. Réponds à voix haute à la question d'entretien.
 
@@ -34,9 +34,9 @@ Les 20 supports sont répartis dans les dépôts de l'organisation. Suis les num
 | 007 | Data et ML | Précision, rappel, seuil, coût | [IA_Grps](https://github.com/CMC-CaSa/IA_Grps) |
 | 008 | MLOps | Registre de modèles, mise en production, retour arrière | [IA_Grps](https://github.com/CMC-CaSa/IA_Grps) |
 | 009 | MLOps | Surveillance, dérive (PSI) | [IA_Grps](https://github.com/CMC-CaSa/IA_Grps) |
-| 010 | NLP | Tokens, négation, mots entiers | [`support_stagiaire_010_nlp_preparer_du_texte.py`](support_stagiaire_010_nlp_preparer_du_texte.py) |
-| 011 | NLP | RAG sans bibliothèque | [`support_stagiaire_011_nlp_rag_minimal.py`](support_stagiaire_011_nlp_rag_minimal.py) |
-| 012 | NLP | API sécurisée, codes HTTP | [`support_stagiaire_012_api_securisee.py`](support_stagiaire_012_api_securisee.py) |
+| 010 | NLP | Tokens, négation, mots entiers | [Carte PDF](support_stagiaire_010_nlp_preparer_du_texte.pdf) et [exercice Python](support_stagiaire_010_nlp_preparer_du_texte.py) |
+| 011 | NLP | RAG sans bibliothèque | [Carte PDF](support_stagiaire_011_nlp_rag_minimal.pdf) et [exercice Python](support_stagiaire_011_nlp_rag_minimal.py) |
+| 012 | NLP | API sécurisée, codes HTTP | [Carte PDF](support_stagiaire_012_api_securisee.pdf) et [exercice Python](support_stagiaire_012_api_securisee.py) |
 | 013 | LLM | LoRA expliqué avec une matrice | [IAODC_Grp](https://github.com/CMC-CaSa/IAODC_Grp) |
 | 014 | LLM | Comparer deux modèles équitablement | [IAODC_Grp](https://github.com/CMC-CaSa/IAODC_Grp) |
 | 015 | LLMOps | Prompts versionnés, budget, cache, contrôles | [IAODC_Grp](https://github.com/CMC-CaSa/IAODC_Grp) |
@@ -44,7 +44,7 @@ Les 20 supports sont répartis dans les dépôts de l'organisation. Suis les num
 | 017 | Big Data | Kafka, offsets, idempotence | [Big_data](https://github.com/CMC-CaSa/Big_data) |
 | 018 | Big Data | ETL relançable, bronze / argent / or | [Big_data](https://github.com/CMC-CaSa/Big_data) |
 | 019 | Industrie | Maintenance prédictive : capteurs, coût des pannes | [Big_data](https://github.com/CMC-CaSa/Big_data) |
-| 020 | Industrie | Tri des réclamations clients : NLP et humain | [`support_stagiaire_020_industrie_tri_des_reclamations.py`](support_stagiaire_020_industrie_tri_des_reclamations.py) |
+| 020 | Industrie | Tri des réclamations clients : NLP et humain | [Carte PDF](support_stagiaire_020_industrie_tri_des_reclamations.pdf) et [exercice Python](support_stagiaire_020_industrie_tri_des_reclamations.py) |
 
 Les exemples sont volontairement petits, et les données sont inventées ou simulées. Ils servent à
 comprendre le principe, pas à remplacer les outils cités (Spark, Kafka, MLflow, FastAPI).
