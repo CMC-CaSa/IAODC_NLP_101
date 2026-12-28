@@ -25,25 +25,25 @@ Les 20 supports sont répartis dans les dépôts de l'organisation. Suis les num
 
 | N° | Thème | Notion | Où |
 |---|---|---|---|
-| 001 | Bases pro | Fonctions, types, chemins, `main()` | [mathematics-for-data-science](https://github.com/CMC-CaSa/mathematics-for-data-science) |
-| 002 | Bases pro | Exceptions, nouvelles tentatives, logs | [mathematics-for-data-science](https://github.com/CMC-CaSa/mathematics-for-data-science) |
-| 003 | Bases pro | Tests, pytest, TDD | [mathematics-for-data-science](https://github.com/CMC-CaSa/mathematics-for-data-science) |
-| 004 | Bases pro | Git, secrets, données personnelles | [mathematics-for-data-science](https://github.com/CMC-CaSa/mathematics-for-data-science) |
-| 005 | Data et ML | Nettoyer avec pandas | [data-science-labs](https://github.com/CMC-CaSa/data-science-labs) |
-| 006 | Data et ML | Pipeline, fuite de données | [data-science-labs](https://github.com/CMC-CaSa/data-science-labs) |
-| 007 | Data et ML | Précision, rappel, seuil, coût | [data-science-labs](https://github.com/CMC-CaSa/data-science-labs) |
-| 008 | MLOps | Registre de modèles, mise en production, retour arrière | [data-science-labs](https://github.com/CMC-CaSa/data-science-labs) |
-| 009 | MLOps | Surveillance, dérive (PSI) | [data-science-labs](https://github.com/CMC-CaSa/data-science-labs) |
+| 001 | Bases pro | Fonctions, types, chemins, `main()` | [mathematics_for_data_science](https://github.com/CMC-CaSa/mathematics_for_data_science) |
+| 002 | Bases pro | Exceptions, nouvelles tentatives, logs | [mathematics_for_data_science](https://github.com/CMC-CaSa/mathematics_for_data_science) |
+| 003 | Bases pro | Tests, pytest, TDD | [mathematics_for_data_science](https://github.com/CMC-CaSa/mathematics_for_data_science) |
+| 004 | Bases pro | Git, secrets, données personnelles | [mathematics_for_data_science](https://github.com/CMC-CaSa/mathematics_for_data_science) |
+| 005 | Data et ML | Nettoyer avec pandas | [data_science_labs](https://github.com/CMC-CaSa/data_science_labs) |
+| 006 | Data et ML | Pipeline, fuite de données | [data_science_labs](https://github.com/CMC-CaSa/data_science_labs) |
+| 007 | Data et ML | Précision, rappel, seuil, coût | [data_science_labs](https://github.com/CMC-CaSa/data_science_labs) |
+| 008 | MLOps | Registre de modèles, mise en production, retour arrière | [data_science_labs](https://github.com/CMC-CaSa/data_science_labs) |
+| 009 | MLOps | Surveillance, dérive (PSI) | [data_science_labs](https://github.com/CMC-CaSa/data_science_labs) |
 | 010 | NLP | Tokens, négation, mots entiers | [Carte PDF](support_stagiaire_010_nlp_preparer_du_texte.pdf) et [exercice Python](support_stagiaire_010_nlp_preparer_du_texte.py) |
 | 011 | NLP | RAG sans bibliothèque | [Carte PDF](support_stagiaire_011_nlp_rag_minimal.pdf) et [exercice Python](support_stagiaire_011_nlp_rag_minimal.py) |
 | 012 | NLP | API sécurisée, codes HTTP | [Carte PDF](support_stagiaire_012_api_securisee.pdf) et [exercice Python](support_stagiaire_012_api_securisee.py) |
-| 013 | LLM | LoRA expliqué avec une matrice | [llm-engineering-projects](https://github.com/CMC-CaSa/llm-engineering-projects) |
-| 014 | LLM | Comparer deux modèles équitablement | [llm-engineering-projects](https://github.com/CMC-CaSa/llm-engineering-projects) |
-| 015 | LLMOps | Prompts versionnés, budget, cache, contrôles | [llm-engineering-projects](https://github.com/CMC-CaSa/llm-engineering-projects) |
-| 016 | Big Data | MapReduce, shuffle, data skew | [big-data-engineering](https://github.com/CMC-CaSa/big-data-engineering) |
-| 017 | Big Data | Kafka, offsets, idempotence | [big-data-engineering](https://github.com/CMC-CaSa/big-data-engineering) |
-| 018 | Big Data | ETL relançable, bronze / argent / or | [big-data-engineering](https://github.com/CMC-CaSa/big-data-engineering) |
-| 019 | Industrie | Maintenance prédictive : capteurs, coût des pannes | [big-data-engineering](https://github.com/CMC-CaSa/big-data-engineering) |
+| 013 | LLM | LoRA expliqué avec une matrice | [llm_engineering_projects](https://github.com/CMC-CaSa/llm_engineering_projects) |
+| 014 | LLM | Comparer deux modèles équitablement | [llm_engineering_projects](https://github.com/CMC-CaSa/llm_engineering_projects) |
+| 015 | LLMOps | Prompts versionnés, budget, cache, contrôles | [llm_engineering_projects](https://github.com/CMC-CaSa/llm_engineering_projects) |
+| 016 | Big Data | MapReduce, shuffle, data skew | [big_data_engineering](https://github.com/CMC-CaSa/big_data_engineering) |
+| 017 | Big Data | Kafka, offsets, idempotence | [big_data_engineering](https://github.com/CMC-CaSa/big_data_engineering) |
+| 018 | Big Data | ETL relançable, bronze / argent / or | [big_data_engineering](https://github.com/CMC-CaSa/big_data_engineering) |
+| 019 | Industrie | Maintenance prédictive : capteurs, coût des pannes | [big_data_engineering](https://github.com/CMC-CaSa/big_data_engineering) |
 | 020 | Industrie | Tri des réclamations clients : NLP et humain | [Carte PDF](support_stagiaire_020_industrie_tri_des_reclamations.pdf) et [exercice Python](support_stagiaire_020_industrie_tri_des_reclamations.py) |
 
 Les exemples sont volontairement petits, et les données sont inventées ou simulées. Ils servent à
