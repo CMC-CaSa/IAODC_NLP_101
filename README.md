@@ -2,17 +2,19 @@
 
 End-to-end natural language processing applications: resume screening, document question answering, intent chatbots and sentiment analysis. The work was done by AI trainees at CMC Casablanca-Settat. Course material is in French.
 
+The 2025/2026 work is in [`IA_2025_2026/`](IA_2025_2026/).
+
 ## Highlights
 
 | Project | What it shows |
 |---|---|
-| [AI resume screening](MustaphaEr-ritani/) | Matching resumes to job offers, with FastAPI, React and Sentence Transformers |
-| [RAGISO AI](ELMehdi_LAKHIAL_DevOps_RAG_Project_CC3/Chatbot_NLP_RAG/) | Document assistant with role-based access |
-| [CMC training chatbot](yasser_ouahyb_project_nlp2/) | Answers questions about training programmes in several languages |
-| [Intent classifier chatbot](Chatbot_intent_classifier/) | E-commerce assistant with a PyTorch model |
-| [Food Safety Scanner](Brahim_AIT_LHAJ_ali/) | Food label analysis from a photo |
-| [BERT sentiment analysis](zakaria_atyq_NLP_analyse_sentiment/) | Product reviews; the model weights are not included ([issue 33](https://github.com/CMC-CaSa/nlp_applications/issues/33)) |
-| [`Supports_Stagiaires/`](Supports_Stagiaires/) | Explanatory PDF cards and Python exercises (in French) |
+| [AI resume screening](IA_2025_2026/MustaphaEr-ritani/) | Matching resumes to job offers, with FastAPI, React and Sentence Transformers |
+| [RAGISO AI](IA_2025_2026/ELMehdi_LAKHIAL_DevOps_RAG_Project_CC3/Chatbot_NLP_RAG/) | Document assistant with role-based access |
+| [CMC training chatbot](IA_2025_2026/yasser_ouahyb_project_nlp2/) | Answers questions about training programmes in several languages |
+| [Intent classifier chatbot](IA_2025_2026/Chatbot_intent_classifier/) | E-commerce assistant with a PyTorch model |
+| [Food Safety Scanner](IA_2025_2026/Brahim_AIT_LHAJ_ali/) | Food label analysis from a photo |
+| [BERT sentiment analysis](IA_2025_2026/zakaria_atyq_NLP_analyse_sentiment/) | Product reviews; the model weights are not included ([issue 33](https://github.com/CMC-CaSa/nlp_applications/issues/33)) |
+| [`Supports_Stagiaires/`](IA_2025_2026/Supports_Stagiaires/) | Explanatory PDF cards and Python exercises (in French) |
 
 ## Related repositories
 
@@ -25,6 +27,6 @@ End-to-end natural language processing applications: resume screening, document 
 
 # Dépôt des travaux NLP
 
-Chaque binôme doit **pousser ses livrables** dans ce dépôt pour évaluation.
+Chaque binôme doit **pousser ses livrables** dans ce dépôt pour évaluation, dans le dossier `IA_2025_2026/`.
 
 ---
