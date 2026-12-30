@@ -2,7 +2,7 @@
 
 End-to-end natural language processing applications: resume screening, document question answering, intent chatbots and sentiment analysis. The work was done by AI trainees at CMC Casablanca-Settat. Course material is in French.
 
-The 2025/2026 work is in [`IA_2025_2026/`](IA_2025_2026/).
+The 2025/2026 work is in [`IA_2025_2026/`](IA_2025_2026/). New work for 2026/2027 goes in [`IA_2026_2027/`](IA_2026_2027/).
 
 ## Highlights
 
@@ -27,6 +27,6 @@ The 2025/2026 work is in [`IA_2025_2026/`](IA_2025_2026/).
 
 # Dépôt des travaux NLP
 
-Chaque binôme doit **pousser ses livrables** dans ce dépôt pour évaluation, dans le dossier `IA_2025_2026/`.
+Chaque binôme doit **pousser ses livrables** dans ce dépôt pour évaluation, dans le dossier `IA_2026_2027/`.
 
 ---
