@@ -4,6 +4,7 @@ import os
 from models.enums.roles import roles
 import re
 import json
+from docx import Document as DocxDocument
 from pptx import Presentation
 import pandas as pd
 from pypdf import PdfReader
@@ -44,7 +45,7 @@ class ProcessController(BaseController):
                 return docs
 
         def _load_docx(self, path: str):
-                doc = Document(path)
+                doc = DocxDocument(path)
                 text = "\n".join(p.text for p in doc.paragraphs if p.text)
                 return [Document(page_content=text, metadata={"source": os.path.basename(path), "path": path})]
         def _load_excel(self, path: str):
@@ -89,7 +90,7 @@ class ProcessController(BaseController):
                                 metadata={"source": os.path.basename(path), "path": path})]
                         
         def get_extension(self, file_name : str):
-                return os.path.splitext(file_name)[-1] 
+                return os.path.splitext(file_name)[-1].lower()
 
         def get_load_file(self, file_name: str):
                 file_extension = self.get_extension(file_name=file_name)

@@ -63,12 +63,17 @@ class chunkModel(BaseDataModel):
         async def delete_chunks_by_project_id(self, project_id: str) -> int:
 
                 try:
-                        result = await self.collection.delete_many({"chunk_project_id": project_id})
+                        result = await self.collection.delete_many({"chunk_project_id": str(project_id)})
                         return result.deleted_count
                 
                 except Exception as e:
                         print(f"Error deleting chunks: {e}")
                         return 0
+
+        async def reset_project(self, project_id: str, vector_store: Chroma) -> int:
+                """Delete a project's chunks from Chroma (used for answers) and from MongoDB."""
+                vector_store.delete(where={"chunk_project_id": str(project_id)})
+                return await self.delete_chunks_by_project_id(project_id)
 
         async def upsert_project_chunks_to_chroma(
                 self,
