@@ -140,7 +140,9 @@ async def validate_data_load(request: Request ,id_load: roles , payload: DataVal
         ]
 
         if do_reset == 1 :
-              delete = await chun_model.delete_chunks_by_project_id(project_id=project.id)
+              rag_controller = RAGController(db_client=request.app.mongodb_client)
+              delete = await chun_model.reset_project(project_id=project.id, vector_store=rag_controller.vector_store)
+              await request.app.mongodb["files_metadata"].update_many({"project_id": str(project.id)}, {"$set": {"status_chunk": False}})
               return JSONResponse(content={"status": f"Deleted {delete} chunks for project {project.id}"}, status_code=status.HTTP_200_OK)      
         else :  
                 db = request.app.mongodb
