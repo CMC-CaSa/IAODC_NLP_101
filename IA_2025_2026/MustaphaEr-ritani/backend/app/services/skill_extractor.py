@@ -247,8 +247,19 @@ FRENCH_SKILL_ALIASES = {
     "système de gestion de base de données": "DBMS",
 }
 
-# Words that should NOT be matched as the single-letter/short skill "r" or "go"
-SHORT_SKILL_FALSE_POSITIVES = {"r", "go", "c"}
+# "r" and "go" are also ordinary words or letters: only "R" (not "R&D") and "Go" count.
+CASE_SENSITIVE_SKILLS = {"r": r"(?<![\w&])R(?![\w&+#])", "go": r"\b(?:Go|GO|[Gg]olang)\b"}
+
+# Skills often written in the plural ("REST APIs")
+PLURAL_SKILLS = {"api", "rest api", "llm"}
+
+
+def _has_skill(skill: str, text_lower: str) -> bool:
+    """Whole-word match: "java" is not in "javascript", "excel" is not in "excellent".
+    \\b cannot be used because it never matches after "c++" or "c#".
+    A version number or "js" may follow: python3, html5, vuejs."""
+    suffix = r"(?:js|s|\d+)?" if skill in PLURAL_SKILLS else r"(?:js|\d+)?"
+    return re.search(rf"(?<![\w+#]){re.escape(skill)}{suffix}(?![\w+#])", text_lower) is not None
 
 
 def extract_skills_dictionary(text: str) -> Set[str]:
@@ -264,22 +275,17 @@ def extract_skills_dictionary(text: str) -> Set[str]:
         if fr_skill in text_lower:
             found.add(en_skill)
 
-    # Check tech skills with word-boundary matching
-    for skill in TECH_SKILLS:
-        if skill in SHORT_SKILL_FALSE_POSITIVES:
-            # For short skills like "r", "go", "c" — require word boundaries
-            pattern = r'\b' + re.escape(skill) + r'\b'
-            if re.search(pattern, text_lower):
-                found.add(skill)
-        elif len(skill) <= 3:
-            # Short skills need word boundary check
-            pattern = r'\b' + re.escape(skill) + r'\b'
-            if re.search(pattern, text_lower):
-                found.add(skill)
-        else:
-            # Longer skills can use substring match
-            if skill in text_lower:
-                found.add(skill)
+    for skill in TECH_SKILLS - CASE_SENSITIVE_SKILLS.keys():
+        if _has_skill(skill, text_lower):
+            found.add(skill)
+    for skill, pattern in CASE_SENSITIVE_SKILLS.items():
+        if re.search(pattern, text):
+            found.add(skill)
+
+    # Other spellings (reactjs, postgres, k8s). Two-letter ones are too ambiguous ("j'ai").
+    for alias in SKILL_NORMALIZATION:
+        if len(alias) > 2 and _has_skill(alias, text_lower):
+            found.add(alias)
 
     # Normalize found skills
     normalized = set()
