@@ -1,0 +1,48 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The tests replace the models with fake ones, so PyTorch, Transformers and
+        # the Gemini client are not installed. To add a project, copy one entry.
+        include:
+          - name: CV screening
+            folder: IA_2025_2026/MustaphaEr-ritani/backend
+            packages: >-
+              fastapi python-multipart motor pymongo mongomock-motor pydantic-settings
+              python-jose[cryptography] passlib[bcrypt] nltk numpy reportlab arabic-reshaper python-bidi
+          - name: RAGISO
+            folder: IA_2025_2026/ELMehdi_LAKHIAL_DevOps_RAG_Project_CC3/Chatbot_NLP_RAG
+            packages: >-
+              fastapi python-multipart motor pymongo mongomock-motor pydantic-settings pydantic[email]
+              python-dotenv python-jose[cryptography] passlib[bcrypt] aiofiles langchain-core langchain-chroma
+              langchain-text-splitters python-docx python-pptx pypdf pandas
+          - name: CMC chatbot
+            folder: IA_2025_2026/yasser_ouahyb_project_nlp2
+            packages: flask scikit-learn numpy joblib langdetect
+          - name: BERT sentiment
+            folder: IA_2025_2026/zakaria_atyq_NLP_analyse_sentiment/Analyse de Sentiments avec BERT
+            packages: fastapi uvicorn python-dotenv
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install packages
+        run: pip install pytest httpx ${{ matrix.packages }}
+      - name: Run tests
+        working-directory: ${{ matrix.folder }}
+        run: python -m pytest tests
