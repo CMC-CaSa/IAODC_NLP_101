@@ -16,6 +16,16 @@ The 2025/2026 work is in [`IA_2025_2026/`](IA_2025_2026/). New work for 2026/202
 | [BERT sentiment analysis](IA_2025_2026/zakaria_atyq_NLP_analyse_sentiment/) | Product reviews; the model weights are not included ([issue 33](https://github.com/CMC-CaSa/nlp_applications/issues/33)) |
 | [`Supports_Stagiaires/`](IA_2025_2026/Supports_Stagiaires/) | Explanatory PDF cards and Python exercises (in French) |
 
+## About / À propos
+
+This repository holds course work in natural language processing (NLP) by AI trainees at CMC Casablanca-Settat, Morocco. Course material is in French.
+
+**How trainees submit work:** they fork the repository, add their project in a folder of their own, and submit it through a pull request. The maintainer often opens that pull request from the trainee's fork.
+
+**Activity on 2 January 2027:** 7 GitHub accounts other than the maintainer's have forked this repository. Work from 7 accounts was merged in the previous 12 months. This is mainly course work, not independent outside use.
+
+**En français :** ce dépôt rassemble les travaux des stagiaires en IA de CMC Casablanca-Settat. Thème : traitement automatique des langues (NLP). Chaque stagiaire fait un fork, range son projet dans son dossier et le soumet par pull request ([mode d'emploi](https://github.com/CMC-CaSa#pour-les-stagiaires)). Au 2 janvier 2027, 7 comptes GitHub autres que celui du mainteneur ont forké le dépôt, et le travail de 7 comptes a été fusionné sur les 12 derniers mois.
+
 ## Related repositories
 
 - [big_data_engineering](https://github.com/CMC-CaSa/big_data_engineering): Hadoop, PySpark, Kafka and Flink
