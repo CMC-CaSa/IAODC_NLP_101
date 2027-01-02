@@ -12,4 +12,3 @@ Aucun de ces fichiers n'est couvert par une licence de ce dépôt. Vérifié le 
 |---|---|---|---|
 | `IA_2025_2026/Moteur_NLP_M102/data/Tweets.csv` | Same size and columns as the training file of Kaggle's Tweet Sentiment Extraction competition | **Unknown**. Competition rules and X (Twitter) terms may restrict sharing | Real tweets: 73 rows with @usernames, 25 with phone-like numbers |
 | `IA_2025_2026/Moteur_NLP_M102/data/calandrier_eco.csv` | Scraped from investing.com | **Unknown**. Check the site's [terms](https://www.investing.com/about-us/terms-and-conditions) | None found |
-| `IA_2025_2026/Moteur_NLP_M102/data/cryptos_data.csv` | Scraped from CoinMarketCap | **Restricted.** CoinMarketCap's [terms](https://coinmarketcap.com/terms) forbid scraping and redistribution | None found |

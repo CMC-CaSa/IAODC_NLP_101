@@ -12,6 +12,8 @@ Il permet d’obtenir :
 
 Les données sont ensuite enregistrées dans un fichier CSV (`data/cryptos_data.csv`) pour analyse ou visualisation ultérieure.
 
+Ce fichier n'est pas fourni : les conditions de CoinMarketCap interdisent de redistribuer ses données. Vérifie ces conditions avant de lancer le script, et ne publie pas le fichier obtenu.
+
 ---
 
 ### Technologies utilisées
