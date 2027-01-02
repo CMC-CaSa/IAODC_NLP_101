@@ -30,3 +30,23 @@ The 2025/2026 work is in [`IA_2025_2026/`](IA_2025_2026/). New work for 2026/202
 Chaque binôme doit **pousser ses livrables** dans ce dépôt pour évaluation, dans le dossier `IA_2026_2027/`.
 
 ---
+
+## Licensing / Licence
+
+**This repository has no open-source licence.** You can read it and fork it on GitHub, but that does not allow you to reuse the files elsewhere.
+
+| Content | Status |
+|---|---|
+| Course material and code by the maintainer | **No licence granted yet.** Ownership is being confirmed |
+| Trainee work | Belongs to its authors. Ask them before reusing it. Some projects state their own licence, which applies to that project only |
+| Third-party material | Kept under its owners' terms. Notices: [`Chatbot_intent_classifier`](IA_2025_2026/Chatbot_intent_classifier/THIRD_PARTY_NOTICES.md), [`ChatBot`](IA_2025_2026/Moteur_NLP_M102/ChatBot/THIRD_PARTY_NOTICES.md), [`Try_Mistral-7B`](IA_2025_2026/Try_Mistral-7B-Instruct-v0.2/THIRD_PARTY_NOTICES.md) |
+| Datasets | Each has its own terms: see [`DATASETS.md`](DATASETS.md) |
+
+**En français :** ce dépôt n'a **pas de licence open source**. Tu peux le lire et le forker sur GitHub, mais cela ne t'autorise pas à réutiliser les fichiers ailleurs.
+
+| Contenu | Statut |
+|---|---|
+| Supports et code du mainteneur | **Aucune licence accordée pour l'instant.** La titularité des droits est en cours de vérification |
+| Travaux des stagiaires | Ils appartiennent à leurs auteurs. Demande-leur avant de les réutiliser. Certains projets indiquent leur propre licence, qui ne vaut que pour eux |
+| Contenus de tiers | Soumis aux conditions de leurs auteurs. Les notices sont dans les trois liens ci-dessus |
+| Jeux de données | Chacun a ses propres conditions : voir [`DATASETS.md`](DATASETS.md) |
