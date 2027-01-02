@@ -1,3 +1,7 @@
+# Based on code by Patrick Loeber, MIT License:
+# https://github.com/patrickloeber/pytorch-chatbot
+# Copyright (c) 2020 Patrick Loeber. Full notice: THIRD_PARTY_NOTICES.md
+
 # Import necessary libraries
 import numpy as np
 import nltk

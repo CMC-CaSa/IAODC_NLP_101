@@ -1,3 +1,7 @@
+# Based on code by Patrick Loeber, MIT License:
+# https://github.com/patrickloeber/chatbot-deployment
+# Copyright (c) 2023 Patrick Loeber. Full notice: THIRD_PARTY_NOTICES.md
+
 # Import necessary libraries
 import random
 import json
